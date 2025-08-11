@@ -89,9 +89,10 @@ export const AuctionProvider: React.FC<{ children: ReactNode }> = ({ children })
   useEffect(() => {
     const savedState = loadFromStorage();
     if (savedState) {
-      dispatch({ type: 'LOAD_FROM_STORAGE', payload: savedState });
+      dispatch({ type: 'LOAD_FROM_STORAGE', payload: { ...initialState, ...savedState } });
     }
   }, []);
+  
 
   // Save state to localStorage whenever it changes
   useEffect(() => {
