@@ -132,8 +132,6 @@ export class EODReportService {
   // Send EOD report to all users
   public async sendEODReportToAllUsers(): Promise<void> {
     try {
-      const report = this.generateEODReport();
-      
       // Get all user settings from localStorage (in production, get from database)
       const userSettings = localStorage.getItem('userSettings');
       if (userSettings) {
