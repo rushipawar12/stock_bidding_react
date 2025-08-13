@@ -5,11 +5,10 @@ import { formatCurrency, formatRelativeTime } from '../utils/format';
 const OrderBook: React.FC = () => {
   const { state } = useAuction();
   
-
-  // Get top 5 bids sorted by amount (descending)
   const topBids = [...state.bids]
     .sort((a, b) => b.amount - a.amount)
     .slice(0, 5);
+    
 
   if (topBids.length === 0) {
     return (

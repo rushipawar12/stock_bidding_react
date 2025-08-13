@@ -15,7 +15,6 @@ const AuctionCard: React.FC = () => {
 
   return (
     <div className="auction-card">
-      {/* Stock Information */}
       <div className="stock-info">
         <div className="stock-symbol">{stockInfo.symbol}</div>
         <div className="stock-name">{stockInfo.name}</div>
@@ -24,10 +23,8 @@ const AuctionCard: React.FC = () => {
         </div>
       </div>
 
-      {/* Timer */}
       <Timer />
 
-      {/* Winner Announcement */}
       {!state.isAuctionActive && state.winner && (
         <div className="winner-announcement">
           <h2>🏆 Auction Winner!</h2>
@@ -54,7 +51,6 @@ const AuctionCard: React.FC = () => {
         </div>
       )}
 
-      {/* Highest Bid Display */}
       {state.bids.length > 0 && (
         <div className="highest-bid">
           <h3>🥇 Highest Bid</h3>
@@ -68,7 +64,6 @@ const AuctionCard: React.FC = () => {
         </div>
       )}
 
-      {/* Bid Form */}
       <BidForm />
     </div>
   );

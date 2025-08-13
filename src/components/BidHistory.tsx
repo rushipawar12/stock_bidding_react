@@ -5,7 +5,7 @@ import { formatCurrency, formatTime } from '../utils/format';
 const BidHistory: React.FC = () => {
   const { state } = useAuction();
 
-  // Get latest 10 bids
+
   const recentBids = state.bids.slice(0, 10);
 
   if (recentBids.length === 0) {
