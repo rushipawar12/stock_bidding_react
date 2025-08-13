@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import eodReportService from '../services/eodReportService';
 import type { EODReport } from '../services/eodReportService';
+import WhatsAppTestUtils from '../utils/whatsappTest';
 
 const Dashboard: React.FC = () => {
   const [dailyStats, setDailyStats] = useState({
@@ -11,42 +12,68 @@ const Dashboard: React.FC = () => {
   });
   const [eodReport, setEodReport] = useState<EODReport | null>(null);
   const [loading, setLoading] = useState(true);
+  const [sendingEOD, setSendingEOD] = useState(false);
 
   useEffect(() => {
     updateStats();
-    const interval = setInterval(updateStats, 30000); // Update every 30 seconds
-    return () => clearInterval(interval);
+    // Update more frequently for real-time feel
+    const interval = setInterval(updateStats, 10000); // Update every 10 seconds
+    
+    // Listen for auction completion events
+    const handleAuctionCompleted = () => {
+      console.log('Auction completed, updating dashboard...');
+      updateStats();
+    };
+    
+    window.addEventListener('auctionCompleted', handleAuctionCompleted);
+    
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('auctionCompleted', handleAuctionCompleted);
+    };
   }, []);
 
   const updateStats = () => {
-    const stats = eodReportService.getDailyStats();
-    setDailyStats(stats);
-    
-    const report = eodReportService.generateEODReport();
-    setEodReport(report);
-    setLoading(false);
+    try {
+      const stats = eodReportService.getDailyStats();
+      setDailyStats(stats);
+      
+      const report = eodReportService.generateEODReport();
+      setEodReport(report);
+      setLoading(false);
+    } catch (error) {
+      console.error('Error updating dashboard stats:', error);
+      setLoading(false);
+    }
   };
 
   const handleSendEODReport = async () => {
+    setSendingEOD(true);
+    
     try {
       const userSettings = localStorage.getItem('userSettings');
-      if (userSettings) {
-        const settings = JSON.parse(userSettings);
-        if (settings.phoneNumber) {
-          const success = await eodReportService.sendEODReport(settings.phoneNumber);
-          if (success) {
-            alert('✅ EOD report sent successfully!');
-          } else {
-            alert('⚠️ Failed to send EOD report');
-          }
-        } else {
-          alert('Please set your WhatsApp number in Profile settings');
-        }
-      } else {
+      if (!userSettings) {
         alert('Please configure your profile settings first');
+        return;
+      }
+
+      const settings = JSON.parse(userSettings);
+      if (!settings.phoneNumber) {
+        alert('Please set your WhatsApp number in Profile settings');
+        return;
+      }
+
+      const success = await eodReportService.sendEODReport(settings.phoneNumber);
+      if (success) {
+        alert('✅ EOD report sent successfully!');
+      } else {
+        alert('⚠️ Failed to send EOD report. Check console for details.');
       }
     } catch (error) {
+      console.error('Error sending EOD report:', error);
       alert('❌ Error sending EOD report');
+    } finally {
+      setSendingEOD(false);
     }
   };
 
@@ -63,7 +90,16 @@ const Dashboard: React.FC = () => {
   return (
     <div className="dashboard">
       <div className="dashboard-card">
-        <h2>📊 Daily Dashboard</h2>
+        <div className="dashboard-header">
+          <h2>📊 Daily Dashboard</h2>
+          <button 
+            onClick={updateStats} 
+            className="refresh-button"
+            title="Refresh dashboard data"
+          >
+            🔄 Refresh
+          </button>
+        </div>
         
         <div className="stats-grid">
           <div className="stat-card">
@@ -131,11 +167,16 @@ const Dashboard: React.FC = () => {
               </div>
             )}
 
+            <div style={{ marginBottom: '10px', fontSize: '14px', color: '#666' }}>
+              ⏰ Next automatic EOD report: <strong>{eodReportService.getNextEODTime()}</strong>
+            </div>
+
             <button
               onClick={handleSendEODReport}
+              disabled={sendingEOD}
               className="send-eod-button"
             >
-              📱 Send EOD Report Now
+              {sendingEOD ? '📤 Sending...' : '📱 Send EOD Report Now'}
             </button>
           </div>
         )}
@@ -146,6 +187,34 @@ const Dashboard: React.FC = () => {
             <p>Start bidding to see daily statistics!</p>
           </div>
         )}
+
+        {/* Debug Section */}
+        <div className="debug-section" style={{ marginTop: '20px', padding: '15px', backgroundColor: '#f5f5f5', borderRadius: '8px', fontSize: '12px' }}>
+          <h4>🔧 WhatsApp Debug Tools</h4>
+          <p>Open browser console and try:</p>
+          <code style={{ display: 'block', margin: '5px 0', padding: '5px', backgroundColor: '#fff', borderRadius: '4px' }}>
+            WhatsAppTestUtils.runAllTests("+918975476286")
+          </code>
+          <p>Replace with your actual WhatsApp number (include country code)</p>
+          <div style={{ display: 'flex', gap: '10px', marginTop: '10px', flexWrap: 'wrap' }}>
+            <button
+              onClick={() => WhatsAppTestUtils.testConfiguration()}
+              style={{ padding: '5px 10px', fontSize: '12px' }}
+            >
+              Test Configuration
+            </button>
+            <button
+              onClick={() => {
+                eodReportService.addSampleData();
+                updateStats();
+                console.log('✅ Sample auction data added! Check dashboard stats.');
+              }}
+              style={{ padding: '5px 10px', fontSize: '12px', backgroundColor: '#4CAF50', color: 'white', border: 'none', borderRadius: '4px' }}
+            >
+              Add Sample Data
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

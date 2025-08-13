@@ -122,6 +122,11 @@ export const AuctionProvider: React.FC<{ children: ReactNode }> = ({ children })
           state.auctionEndTime - (5 * 60 * 1000), // 5 minutes ago
           Date.now()
         );
+
+        // Dispatch custom event to notify dashboard
+        window.dispatchEvent(new CustomEvent('auctionCompleted', {
+          detail: { winner, winningBid, totalBids: state.bids.length }
+        }));
       }
     }, 1000);
 

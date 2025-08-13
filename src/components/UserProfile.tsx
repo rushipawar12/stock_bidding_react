@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/authContext';
 import whatsappService from '../services/whatsappService';
 import eodReportService from '../services/eodReportService';
@@ -15,13 +15,32 @@ const UserProfile: React.FC = () => {
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
+  // Load existing settings on mount
+  useEffect(() => {
+    const userSettings = localStorage.getItem('userSettings');
+    if (userSettings) {
+      try {
+        const settings = JSON.parse(userSettings);
+        if (settings.phoneNumber) {
+          setPhoneNumber(settings.phoneNumber);
+        }
+        if (settings.notifications) {
+          setNotifications(settings.notifications);
+        }
+      } catch (error) {
+        console.error('Error loading user settings:', error);
+      }
+    }
+  }, []);
+
   const handlePhoneNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    setPhoneNumber(value);
     
     // Auto-format phone number
     if (value && !value.startsWith('+')) {
       setPhoneNumber('+91' + value.replace(/\D/g, ''));
+    } else {
+      setPhoneNumber(value);
     }
   };
 
@@ -33,14 +52,16 @@ const UserProfile: React.FC = () => {
       // Validate phone number
       if (phoneNumber && !whatsappService.validatePhoneNumber(phoneNumber)) {
         setMessage('Please enter a valid phone number');
+        setLoading(false);
         return;
       }
 
       // Save to localStorage for now (in production, save to Firebase)
       const userSettings = {
-        phoneNumber: whatsappService.formatPhoneNumber(phoneNumber),
+        phoneNumber: phoneNumber ? whatsappService.formatPhoneNumber(phoneNumber) : '',
         notifications,
-        email: currentUser?.email
+        email: currentUser?.email,
+        lastUpdated: new Date().toISOString()
       };
 
       localStorage.setItem('userSettings', JSON.stringify(userSettings));
@@ -55,14 +76,18 @@ const UserProfile: React.FC = () => {
         
         if (success) {
           setMessage('✅ Settings saved! Test notification sent to WhatsApp.');
+          setTimeout(() => setMessage(''), 5000);
         } else {
           setMessage('⚠️ Settings saved, but test notification failed.');
+          setTimeout(() => setMessage(''), 5000);
         }
       } else {
         setMessage('✅ Settings saved!');
+        setTimeout(() => setMessage(''), 3000);
       }
 
     } catch (error) {
+      console.error('Error saving settings:', error);
       setMessage('❌ Error saving settings');
     } finally {
       setLoading(false);
@@ -87,16 +112,24 @@ const UserProfile: React.FC = () => {
     setMessage('');
 
     try {
+      console.log('Testing EOD report...');
+
+      // Add sample data for a realistic EOD report
+      eodReportService.addSampleData();
+
       const success = await eodReportService.sendEODReport(
         whatsappService.formatPhoneNumber(phoneNumber)
       );
-      
+
       if (success) {
-        setMessage('✅ EOD report sent successfully!');
+        setMessage('✅ EOD report sent successfully! Check console for details.');
+        setTimeout(() => setMessage(''), 5000);
       } else {
-        setMessage('⚠️ Failed to send EOD report');
+        setMessage('⚠️ Failed to send EOD report. Check console for details.');
+        setTimeout(() => setMessage(''), 5000);
       }
     } catch (error) {
+      console.error('Error testing EOD report:', error);
       setMessage('❌ Error sending EOD report');
     } finally {
       setLoading(false);

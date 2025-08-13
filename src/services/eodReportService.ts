@@ -121,7 +121,17 @@ export class EODReportService {
     try {
       const report = this.generateEODReport();
       const message = this.formatEODReportMessage(report);
-      
+
+      console.log('📊 EOD Report Data:');
+      console.log('==================');
+      console.log('Report Object:', report);
+      console.log('');
+      console.log('📱 WhatsApp Message Content:');
+      console.log('============================');
+      console.log(message);
+      console.log('');
+      console.log('📏 Message Length:', message.length, 'characters');
+
       return await whatsappService.sendEODReport(phoneNumber, message);
     } catch (error) {
       console.error('Failed to send EOD report:', error);
@@ -256,7 +266,7 @@ export class EODReportService {
   public scheduleEODReport(): void {
     const now = new Date();
     const eodTime = new Date(now);
-    eodTime.setHours(18, 0, 0, 0); // 6:00 PM
+    eodTime.setHours(18, 0, 0, 0); // 6:00 PM (Change this to modify EOD time)
     
     if (now > eodTime) {
       eodTime.setDate(eodTime.getDate() + 1); // Schedule for tomorrow
@@ -264,11 +274,104 @@ export class EODReportService {
     
     const timeUntilEOD = eodTime.getTime() - now.getTime();
     
+    console.log(`⏰ Next EOD report scheduled for: ${eodTime.toLocaleString()}`);
+    console.log(`⏱️ Time until next EOD: ${Math.round(timeUntilEOD / (1000 * 60))} minutes`);
+
     setTimeout(() => {
+      console.log('📊 Sending scheduled EOD report...');
       this.sendEODReportToAllUsers();
       this.clearDailyData();
       this.scheduleEODReport(); // Schedule for next day
     }, timeUntilEOD);
+  }
+
+  // Get next EOD report time
+  public getNextEODTime(): string {
+    const now = new Date();
+    const eodTime = new Date(now);
+    eodTime.setHours(18, 0, 0, 0); // 6:00 PM
+
+    if (now > eodTime) {
+      eodTime.setDate(eodTime.getDate() + 1); // Tomorrow
+    }
+
+    return eodTime.toLocaleString();
+  }
+
+  // Add sample data for testing EOD reports
+  public addSampleData(): void {
+    console.log('📊 Adding sample auction data for EOD testing...');
+
+    // Sample auction 1: AAPL
+    this.addCompletedAuction(
+      {
+        bids: [
+          { id: '1', bidderName: 'Rushikesh', amount: 1250, timestamp: Date.now() - 120000, isCurrentUser: true },
+          { id: '2', bidderName: 'Amit Kumar', amount: 1200, timestamp: Date.now() - 180000, isCurrentUser: false },
+          { id: '3', bidderName: 'Priya Sharma', amount: 1150, timestamp: Date.now() - 240000, isCurrentUser: false },
+          { id: '4', bidderName: 'Rushikesh', amount: 1300, timestamp: Date.now() - 60000, isCurrentUser: true }
+        ],
+        highestBid: 1300,
+        minIncrement: 10,
+        auctionEndTime: Date.now(),
+        currentTime: Date.now(),
+        username: 'Rushikesh',
+        isAuctionActive: false,
+        winner: 'Rushikesh',
+        winningBid: 1300
+      },
+      'AAPL',
+      Date.now() - 600000, // 10 minutes ago
+      Date.now() - 60000   // 1 minute ago
+    );
+
+    // Sample auction 2: GOOGL
+    this.addCompletedAuction(
+      {
+        bids: [
+          { id: '5', bidderName: 'Amit Kumar', amount: 2800, timestamp: Date.now() - 300000, isCurrentUser: false },
+          { id: '6', bidderName: 'Priya Sharma', amount: 2850, timestamp: Date.now() - 240000, isCurrentUser: false },
+          { id: '7', bidderName: 'Rajesh Singh', amount: 2900, timestamp: Date.now() - 180000, isCurrentUser: false }
+        ],
+        highestBid: 2900,
+        minIncrement: 25,
+        auctionEndTime: Date.now() - 120000,
+        currentTime: Date.now(),
+        username: 'System',
+        isAuctionActive: false,
+        winner: 'Rajesh Singh',
+        winningBid: 2900
+      },
+      'GOOGL',
+      Date.now() - 900000, // 15 minutes ago
+      Date.now() - 120000  // 2 minutes ago
+    );
+
+    // Sample auction 3: TSLA
+    this.addCompletedAuction(
+      {
+        bids: [
+          { id: '8', bidderName: 'Priya Sharma', amount: 850, timestamp: Date.now() - 480000, isCurrentUser: false },
+          { id: '9', bidderName: 'Rushikesh', amount: 900, timestamp: Date.now() - 420000, isCurrentUser: true },
+          { id: '10', bidderName: 'Amit Kumar', amount: 950, timestamp: Date.now() - 360000, isCurrentUser: false },
+          { id: '11', bidderName: 'Priya Sharma', amount: 1000, timestamp: Date.now() - 300000, isCurrentUser: false }
+        ],
+        highestBid: 1000,
+        minIncrement: 25,
+        auctionEndTime: Date.now() - 240000,
+        currentTime: Date.now(),
+        username: 'System',
+        isAuctionActive: false,
+        winner: 'Priya Sharma',
+        winningBid: 1000
+      },
+      'TSLA',
+      Date.now() - 1200000, // 20 minutes ago
+      Date.now() - 240000   // 4 minutes ago
+    );
+
+    console.log('✅ Sample data added successfully!');
+    console.log('📊 Current daily auctions:', this.dailyAuctions.length);
   }
 
   // Get daily statistics for dashboard
