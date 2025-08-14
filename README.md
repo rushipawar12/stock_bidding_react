@@ -20,6 +20,23 @@ A real-time stock bidding auction application built with React + TypeScript and 
 - **Winner Announcement**: Clear display when auction ends
 - **Auction Reset**: Start new auctions after completion
 
+### 📱 WhatsApp Integration
+- **Real-time Notifications**: Instant alerts for auction events
+- **Bid Alerts**: Notifications when new bids are placed
+- **Auction Start/End**: Automatic notifications for auction lifecycle
+- **EOD Reports**: Daily summary reports sent at 6:00 PM
+- **Multiple Providers**: Support for Twilio, MessageBird, and custom webhooks
+- **Phone Number Validation**: Automatic formatting and validation
+
+### 📊 Analytics & Reporting
+- **Dashboard**: Real-time statistics and performance metrics
+- **EOD Reports**: Comprehensive daily summaries including:
+  - Total auctions and bids
+  - Profit/loss analysis
+  - Top bidders ranking
+  - Detailed auction results
+- **Export Functionality**: Data export capabilities
+
 ## 🛠️ Tech Stack
 
 - **Frontend**: React 19 + TypeScript
@@ -53,7 +70,29 @@ npm install
 npm run dev
 ```
 
-4. Open your browser and navigate to `http://localhost:5173`
+4. **Configure WhatsApp (Optional)**
+   ```bash
+   cp .env.example .env
+   ```
+
+   Edit `.env` with your WhatsApp credentials:
+   ```env
+   VITE_ENABLE_WHATSAPP=true
+   VITE_TWILIO_ACCOUNT_SID=your_account_sid
+   VITE_TWILIO_AUTH_TOKEN=your_auth_token
+   VITE_TWILIO_WHATSAPP_NUMBER=+14155238886
+   ```
+
+5. Open your browser and navigate to `http://localhost:5173`
+
+## 📱 WhatsApp Setup
+
+For detailed WhatsApp integration setup, see [WHATSAPP_SETUP.md](./WHATSAPP_SETUP.md)
+
+### Quick Setup:
+1. **Twilio (Recommended)**: Get credentials from [Twilio Console](https://console.twilio.com/)
+2. **MessageBird**: Get API key from [MessageBird Dashboard](https://dashboard.messagebird.com/)
+3. **Custom Webhook**: Set up your own endpoint
 
 ## 🎯 How to Use
 
